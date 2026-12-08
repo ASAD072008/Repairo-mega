@@ -1,0 +1,6 @@
+{
+  "name": "Repairo - Hyperlocal Home Service Platform",
+  "description": "Hyperlocal home-service platform connecting customers with verified professionals for household repairs featuring skill-level matching, live tracking, auto-reassignment, digital job cards, extra work approvals, and before/after proof.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

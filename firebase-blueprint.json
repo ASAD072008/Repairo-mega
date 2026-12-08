@@ -1,0 +1,113 @@
+{
+  "entities": {
+    "Booking": {
+      "title": "Booking",
+      "description": "Hyperlocal service booking record connecting customer with verified technician",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique booking identifier e.g. REP-7842" },
+        "customerId": { "type": "string", "description": "Customer identifier" },
+        "customerName": { "type": "string", "description": "Customer full name", "maxLength": 100 },
+        "customerPhone": { "type": "string", "description": "Customer contact number", "maxLength": 20 },
+        "customerAddress": { "type": "string", "description": "Doorstep address", "maxLength": 250 },
+        "categoryId": { "type": "string", "description": "Trade category identifier" },
+        "categoryName": { "type": "string", "description": "Trade category title", "maxLength": 80 },
+        "skillId": { "type": "string", "description": "Specialized sub-skill identifier" },
+        "skillName": { "type": "string", "description": "Specialized sub-skill title", "maxLength": 80 },
+        "problemDescription": { "type": "string", "description": "Customer reported issue text", "maxLength": 1000 },
+        "priority": { "type": "string", "enum": ["emergency", "urgent", "normal", "scheduled"] },
+        "status": { "type": "string", "enum": ["requested", "searching", "accepted", "on_the_way", "arrived", "in_progress", "waiting_approval", "completed", "cancelled"] },
+        "createdAt": { "type": "string" },
+        "visitCharge": { "type": "number" },
+        "estimatedCost": { "type": "number" }
+      },
+      "required": ["id", "customerId", "categoryId", "skillId", "status"]
+    },
+    "Professional": {
+      "title": "Professional",
+      "description": "Verified service technician profile and credentials",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string", "maxLength": 100 },
+        "phone": { "type": "string", "maxLength": 20 },
+        "email": { "type": "string", "format": "email" },
+        "isVerified": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["available", "busy", "offline"] },
+        "primaryCategory": { "type": "string" },
+        "rating": { "type": "number" },
+        "jobsCompleted": { "type": "number" }
+      },
+      "required": ["id", "name", "isVerified", "primaryCategory"]
+    },
+    "Complaint": {
+      "title": "Complaint",
+      "description": "Customer dispute or service delay ticket",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "jobId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "professionalName": { "type": "string" },
+        "complaintType": { "type": "string" },
+        "description": { "type": "string" },
+        "date": { "type": "string" },
+        "status": { "type": "string", "enum": ["Open", "Under Review", "Resolved"] },
+        "priority": { "type": "string", "enum": ["High", "Medium", "Low"] }
+      },
+      "required": ["id", "jobId", "complaintType", "status"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Verified customer feedback and rating for a completed job",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "bookingId": { "type": "string" },
+        "professionalId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerArea": { "type": "string" },
+        "stars": { "type": "number" },
+        "review": { "type": "string" },
+        "ratedAt": { "type": "string" }
+      },
+      "required": ["id", "bookingId", "stars", "review"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "System or job status notification",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "type": { "type": "string", "enum": ["info", "success", "warning"] },
+        "timestamp": { "type": "string" },
+        "read": { "type": "boolean" }
+      },
+      "required": ["id", "title", "message", "type", "read"]
+    }
+  },
+  "firestore": {
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Active and completed service requests"
+    },
+    "/professionals/{professionalId}": {
+      "schema": { "$ref": "#/entities/Professional" },
+      "description": "Technician profiles and availability"
+    },
+    "/complaints/{complaintId}": {
+      "schema": { "$ref": "#/entities/Complaint" },
+      "description": "Customer complaints and dispute audit logs"
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Real-time verified customer reviews"
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "System and dispatch notifications"
+    }
+  }
+}
