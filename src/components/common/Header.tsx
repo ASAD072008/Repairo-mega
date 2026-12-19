@@ -61,7 +61,7 @@ export const Header: React.FC = () => {
                 Repairo<span className="text-emerald-600">.</span>
               </span>
               <span className="text-[11px] text-slate-500 font-medium hidden sm:block">
-                Pune Home Services
+                Rendal City Home Services
               </span>
             </div>
           </button>

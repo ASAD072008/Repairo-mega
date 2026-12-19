@@ -100,7 +100,7 @@ export const ReportProblemFlow: React.FC = () => {
       customerId: user ? user.uid : 'cust-101',
       customerName: user?.displayName || 'Customer',
       customerPhone: user?.phoneNumber || '+91 98230 45678',
-      customerAddress: user?.address || 'Flat 402, Rohan Heights, Bhandarkar Road, Pune',
+      customerAddress: user?.address || 'Main Road, Bazar Peth, Rendal City (416203)',
       categoryId: selectedCategoryId,
       skillId: selectedSkillId,
       problemDescription: problemDescription.trim() || `${currentSkill?.name} inspection required.`,
@@ -272,7 +272,7 @@ export const ReportProblemFlow: React.FC = () => {
                   className="w-full p-3.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 focus:outline-hidden"
                 />
                 <p className="text-xs text-slate-500 mt-1.5">
-                  Clear notes help your Pune technician bring the right tools and spare parts.
+                  Clear notes help your Rendal City technician bring the right tools and spare parts.
                 </p>
               </div>
 
@@ -461,7 +461,7 @@ export const ReportProblemFlow: React.FC = () => {
                 </div>
                 <div className="flex justify-between gap-2">
                   <span className="text-slate-600">Address:</span>
-                  <span className="text-slate-800 text-right">{user?.address || 'Flat 402, Rohan Heights, Bhandarkar Road, Pune'}</span>
+                  <span className="text-slate-800 text-right">{user?.address || 'Main Road, Bazar Peth, Rendal City (416203)'}</span>
                 </div>
                 <div className="flex justify-between pt-3 border-t border-slate-200 font-bold text-base text-slate-900">
                   <span>Visit / Inspection Fee</span>

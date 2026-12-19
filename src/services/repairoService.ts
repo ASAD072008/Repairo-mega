@@ -217,7 +217,7 @@ class RepairoService {
       etaMinutes: 15,
       visitCharge: 99,
       experienceYears: 5,
-      bio: 'Technician based in Pune.',
+      bio: 'Technician based in Rendal City.',
       rating: 5.0,
       totalReviews: 0,
       jobsCompleted: 0,
@@ -750,7 +750,7 @@ class RepairoService {
       professionalId: booking.professionalId || 'unassigned',
       professionalName: booking.professional?.name || 'Assigned Technician',
       customerName: booking.customerName,
-      customerArea: booking.customerAddress.split(',').pop()?.trim() || 'Pune',
+      customerArea: booking.customerAddress.split(',').pop()?.trim() || 'Rendal City',
       stars,
       review: reviewText,
       ratedAt

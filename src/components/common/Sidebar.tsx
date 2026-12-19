@@ -207,8 +207,8 @@ export const Sidebar: React.FC = () => {
 
       {/* Footer Info */}
       <div className="pt-3 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
-        <span className="font-semibold text-slate-700">Repairo Pune</span>
-        <span className="font-mono text-slate-400">v2.4</span>
+        <span className="font-semibold text-slate-700">Repairo Rendal City</span>
+        <span className="font-mono text-slate-400">416203</span>
       </div>
     </aside>
   );

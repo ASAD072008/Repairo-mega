@@ -62,7 +62,7 @@ export const ProfessionalDashboard: React.FC = () => {
   const [regName, setRegName] = useState(currentPro?.name || user?.displayName || '');
   const [regPhone, setRegPhone] = useState(currentPro?.phone || user?.phoneNumber || '');
   const [regCategory, setRegCategory] = useState(currentPro?.primaryCategory || 'electrical');
-  const [regArea, setRegArea] = useState(currentPro?.liveLocation?.address || user?.address || 'Pune, Maharashtra');
+  const [regArea, setRegArea] = useState(currentPro?.liveLocation?.address || user?.address || 'Rendal City, Maharashtra (416203)');
   const [regExp, setRegExp] = useState<number>(currentPro?.experienceYears || 3);
   const [regVisitFee, setRegVisitFee] = useState<number>(currentPro?.visitCharge || 99);
 
@@ -78,7 +78,7 @@ export const ProfessionalDashboard: React.FC = () => {
     if (!isEditingProfile && !isAddingPartner && !currentPro) {
       setRegName(user?.displayName || '');
       setRegPhone(user?.phoneNumber || '');
-      setRegArea(user?.address || 'Pune, Maharashtra');
+      setRegArea(user?.address || 'Rendal City, Maharashtra (416203)');
     }
   }, [user, currentPro, isEditingProfile, isAddingPartner]);
 
@@ -87,7 +87,7 @@ export const ProfessionalDashboard: React.FC = () => {
     setRegName(currentPro.name);
     setRegPhone(currentPro.phone);
     setRegCategory(currentPro.primaryCategory);
-    setRegArea(currentPro.liveLocation?.address || user?.address || 'Pune, Maharashtra');
+    setRegArea(currentPro.liveLocation?.address || user?.address || 'Rendal City, Maharashtra (416203)');
     setRegExp(currentPro.experienceYears || 3);
     setRegVisitFee(currentPro.visitCharge || 99);
     const cat = categories.find((c) => c.id === currentPro.primaryCategory) || categories[0];
@@ -122,11 +122,11 @@ export const ProfessionalDashboard: React.FC = () => {
         specializedSkills: skillsToSave,
         experienceYears: regExp,
         visitCharge: regVisitFee,
-        bio: `${selectedCatObj.name} specialist based in ${regArea.trim() || 'Pune'}.`,
+        bio: `${selectedCatObj.name} specialist based in ${regArea.trim() || 'Rendal City'}.`,
         liveLocation: {
-          lat: 18.5204,
-          lng: 73.8567,
-          address: regArea.trim() || 'Pune, Maharashtra'
+          lat: 16.6524,
+          lng: 74.4175,
+          address: regArea.trim() || 'Rendal City, Maharashtra (416203)'
         }
       });
       setIsEditingProfile(false);
@@ -152,7 +152,7 @@ export const ProfessionalDashboard: React.FC = () => {
       etaMinutes: 15,
       visitCharge: regVisitFee,
       experienceYears: regExp,
-      bio: `${selectedCatObj.name} specialist based in ${regArea.trim() || 'Pune'}.`,
+      bio: `${selectedCatObj.name} specialist based in ${regArea.trim() || 'Rendal City'}.`,
       kycDocuments: [
         {
           type: 'Aadhaar Card',
@@ -161,9 +161,9 @@ export const ProfessionalDashboard: React.FC = () => {
         }
       ],
       liveLocation: {
-        lat: 18.5204,
-        lng: 73.8567,
-        address: regArea.trim() || 'Pune, Maharashtra'
+        lat: 16.6524,
+        lng: 74.4175,
+        address: regArea.trim() || 'Rendal City, Maharashtra (416203)'
       }
     });
 
@@ -210,8 +210,8 @@ export const ProfessionalDashboard: React.FC = () => {
               </h2>
               <p className="text-sm text-slate-600">
                 {isTeamSas
-                  ? 'Onboard a verified partner directly into Pune live dispatch'
-                  : 'Choose your trade, skills, and Pune locality. Team SAS will verify your profile so customers can book you.'}
+                  ? 'Onboard a verified partner directly into Rendal City live dispatch'
+                  : 'Choose your trade, skills, and Rendal City area. Team SAS will verify your profile so customers can book you.'}
               </p>
             </div>
           </div>
@@ -268,7 +268,7 @@ export const ProfessionalDashboard: React.FC = () => {
                   required
                   value={regArea}
                   onChange={(e) => setRegArea(e.target.value)}
-                  placeholder="e.g. Kothrud, Shivajinagar, Pune"
+                  placeholder="e.g. Bazar Peth, Shivaji Chowk, Rendal City"
                   className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-medium text-slate-900 outline-none focus:ring-2 focus:ring-emerald-600"
                 />
               </div>
@@ -388,7 +388,7 @@ export const ProfessionalDashboard: React.FC = () => {
               )}
             </div>
             <p className="text-sm text-slate-600 mt-0.5">
-              {currentPro.bio || `${currentPro.primaryCategory.toUpperCase()} Specialist · Pune`}
+              {currentPro.bio || `${currentPro.primaryCategory.toUpperCase()} Specialist · Rendal City`}
             </p>
           </div>
         </div>
@@ -477,7 +477,7 @@ export const ProfessionalDashboard: React.FC = () => {
             <div className="p-3.5 bg-white rounded-xl border border-amber-200">
               <p className="text-xs font-semibold text-slate-500">Service Area</p>
               <p className="font-bold text-slate-900 mt-0.5">
-                {currentPro.liveLocation?.address || 'Pune, Maharashtra'}
+                {currentPro.liveLocation?.address || 'Rendal City, Maharashtra (416203)'}
               </p>
             </div>
             <div className="p-3.5 bg-white rounded-xl border border-amber-200">
@@ -609,7 +609,7 @@ export const ProfessionalDashboard: React.FC = () => {
             <div className="py-10 text-center text-slate-500 space-y-2">
               <Clock className="w-9 h-9 mx-auto text-slate-400" />
               <p className="text-base font-bold text-slate-800">
-                {isAvailable ? 'Waiting for Real-Time Requests in Pune' : 'You are currently Offline'}
+                {isAvailable ? 'Waiting for Real-Time Requests in Rendal City' : 'You are currently Offline'}
               </p>
               <p className="text-sm text-slate-600 max-w-sm mx-auto">
                 {isAvailable

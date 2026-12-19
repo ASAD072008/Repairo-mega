@@ -204,7 +204,7 @@ export const LoginModal: React.FC = () => {
                         Professionals (Partners)
                       </h3>
                       <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-                        Accept nearby Pune jobs, manage active work, and track daily payouts
+                        Accept nearby Rendal City jobs, manage active work, and track daily payouts
                       </p>
                     </div>
                   </div>
@@ -241,7 +241,7 @@ export const LoginModal: React.FC = () => {
                 </div>
                 <div className="flex items-center gap-2.5 text-xs sm:text-sm">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>Upfront ₹99 visit fee, verified Pune partners, and live tracking</span>
+                  <span>Upfront ₹99 visit fee, verified Rendal City partners, and live tracking</span>
                 </div>
               </div>
             </div>
@@ -447,7 +447,7 @@ export const LoginModal: React.FC = () => {
 
                 <div>
                   <label className="block text-sm font-semibold text-slate-800 mb-1.5">
-                    Location / Address (Pune)
+                    Location / Address (Rendal City)
                   </label>
                   <div className="relative">
                     <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
@@ -460,7 +460,7 @@ export const LoginModal: React.FC = () => {
                       data-1p-ignore="true"
                       value={addressInput}
                       onChange={(e) => setAddressInput(e.target.value)}
-                      placeholder="Enter your locality or area in Pune"
+                      placeholder="Enter your area or ward in Rendal City"
                       className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none transition-all font-medium text-slate-900 bg-white placeholder:text-slate-400"
                     />
                   </div>

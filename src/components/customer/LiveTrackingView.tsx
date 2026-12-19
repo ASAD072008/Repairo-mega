@@ -89,7 +89,7 @@ export const LiveTrackingView: React.FC = () => {
           <div className="flex items-center justify-between pt-2.5 border-t border-amber-200 text-xs sm:text-sm">
             <span className="text-amber-900 font-semibold flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping" />
-              Scanning verified Pune technicians nearby...
+              Scanning verified Rendal City technicians nearby...
             </span>
             <button
               onClick={() => repairoService.updateBookingStatus(activeBooking.id, 'cancelled')}
@@ -208,7 +208,7 @@ export const LiveTrackingView: React.FC = () => {
                 <p className="font-bold text-slate-900 tabular-nums">
                   {pro?.distanceKm || 1.8} km away · ETA {pro?.etaMinutes || 12} mins
                 </p>
-                <p className="text-[11px] text-slate-500">Live Pune technician route</p>
+                <p className="text-[11px] text-slate-500">Live Rendal City technician route</p>
               </div>
             </div>
 

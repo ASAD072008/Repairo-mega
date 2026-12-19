@@ -412,7 +412,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       email: cleanEmail,
       photoURL: null,
       phoneNumber: phoneNumber?.trim() || null,
-      address: address?.trim() || 'Pune, Maharashtra',
+      address: address?.trim() || 'Rendal City, Maharashtra (416203)',
       providerId: cleanEmail.endsWith('@gmail.com') ? 'google.com' : 'password'
     };
     setUser(accountUser);

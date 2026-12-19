@@ -31,7 +31,7 @@ export const CustomerProfileView: React.FC = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState(user?.displayName || 'My Profile');
   const [editPhone, setEditPhone] = useState(user?.phoneNumber || '+91 98000 00000');
-  const [editAddress, setEditAddress] = useState(user?.address || 'Pune, Maharashtra');
+  const [editAddress, setEditAddress] = useState(user?.address || 'Rendal City, Maharashtra (416203)');
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,7 +46,7 @@ export const CustomerProfileView: React.FC = () => {
   const currentDisplayName = user?.displayName || editName || 'My Profile';
   const currentEmail = user?.email || (user ? 'Account Logged In' : 'Not signed in');
   const currentPhone = user?.phoneNumber || editPhone || '+91 98000 00000';
-  const currentAddress = user?.address || editAddress || 'Pune, Maharashtra';
+  const currentAddress = user?.address || editAddress || 'Rendal City, Maharashtra (416203)';
 
   return (
     <div className="space-y-6 max-w-2xl mx-auto pb-8 text-slate-900">
@@ -163,7 +163,7 @@ export const CustomerProfileView: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-slate-800 mb-1.5">Service Address (Pune)</label>
+              <label className="block text-sm font-semibold text-slate-800 mb-1.5">Service Address (Rendal City)</label>
               <input
                 type="text"
                 required

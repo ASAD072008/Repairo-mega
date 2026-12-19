@@ -67,7 +67,7 @@ export const CustomerHome: React.FC = () => {
   const professionals = verifiedProfessionals.slice(0, 6);
 
   const displayName = user?.displayName ? user.displayName.split(' ')[0] : 'there';
-  const displayAddress = user?.address || 'Bhandarkar Road, Shivajinagar, Pune';
+  const displayAddress = user?.address || 'Main Road, Bazar Peth, Rendal City (416203)';
 
   const handleSelectCategory = (categoryId: string) => {
     const cat = categories.find((c) => c.id === categoryId);
@@ -132,7 +132,7 @@ export const CustomerHome: React.FC = () => {
             Good day, <span className="text-emerald-600">{displayName}</span>
           </h1>
           <p className="text-sm text-slate-600 mt-0.5">
-            Verified local Pune technicians available for dispatch within 15 minutes
+            Verified local Rendal City technicians available for dispatch within 15 minutes
           </p>
         </div>
 
@@ -335,7 +335,7 @@ export const CustomerHome: React.FC = () => {
             <Wrench className="w-8 h-8 text-slate-400 mx-auto" />
             <h3 className="text-base font-bold text-slate-900">Hyperlocal Dispatch Active</h3>
             <p className="text-sm text-slate-600 max-w-md mx-auto">
-              Select any service above to request a repair. Verified technicians registered across Pune receive real-time alerts and dispatch to your location.
+              Select any service above to request a repair. Verified technicians registered across Rendal City receive real-time alerts and dispatch to your location.
             </p>
           </div>
         ) : (

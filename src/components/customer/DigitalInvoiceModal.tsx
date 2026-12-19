@@ -15,7 +15,7 @@ export const DigitalInvoiceModal: React.FC = () => {
     date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
     customerName: activeBooking.customerName || user?.displayName || 'Customer',
     customerPhone: activeBooking.customerPhone || user?.phoneNumber || '+91 98230 00000',
-    customerAddress: activeBooking.customerAddress || user?.address || 'Pune Doorstep Address',
+    customerAddress: activeBooking.customerAddress || user?.address || 'Rendal City Doorstep Address',
     professionalName: activeBooking.professional?.name || 'Assigned Technician',
     professionalId: activeBooking.professionalId || 'unassigned',
     serviceTitle: `${activeBooking.categoryName} - ${activeBooking.skillName}`,
@@ -82,7 +82,7 @@ export const DigitalInvoiceModal: React.FC = () => {
             <div>
               <p className="text-sm font-extrabold text-slate-900">Repairo Technologies Pvt. Ltd.</p>
               <p className="text-xs text-slate-600">Hyperlocal Home Services Platform</p>
-              <p className="text-xs text-slate-500">Service Tax Invoice · Pune, Maharashtra</p>
+              <p className="text-xs text-slate-500">Service Tax Invoice · Rendal City, Maharashtra (416203)</p>
             </div>
             <div className="text-right">
               <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">

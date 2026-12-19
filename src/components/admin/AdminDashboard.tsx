@@ -35,7 +35,7 @@ export const AdminDashboard: React.FC = () => {
   const [newProPhone, setNewProPhone] = useState('+91 98220 00000');
   const [newProEmail] = useState('');
   const [newProCategory, setNewProCategory] = useState('electrical');
-  const [newProArea, setNewProArea] = useState('Shivajinagar, Pune');
+  const [newProArea, setNewProArea] = useState('Bazar Peth, Rendal City');
   const [newProExp] = useState(5);
 
   const categories = repairoService.getCategories();
@@ -98,7 +98,7 @@ export const AdminDashboard: React.FC = () => {
       experienceYears: newProExp,
       bio: `Certified ${catObj.name} technician serving ${newProArea}.`,
       kycDocuments: [{ type: 'Aadhaar Card', status: 'verified', documentNumber: 'Verified' }],
-      liveLocation: { lat: 18.5204, lng: 73.8567, address: newProArea }
+      liveLocation: { lat: 16.6524, lng: 74.4175, address: newProArea }
     });
 
     setIsOnboardModalOpen(false);
@@ -172,7 +172,7 @@ export const AdminDashboard: React.FC = () => {
               <p className="text-sm text-slate-600">Real-time status updates synced from customer bookings</p>
             </div>
             <span className="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg">
-              Pune Metro Active
+              Rendal City Active
             </span>
           </div>
 
@@ -560,7 +560,7 @@ export const AdminDashboard: React.FC = () => {
         <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-6">
           <div className="pb-3.5 border-b border-slate-200">
             <h3 className="text-base font-extrabold text-slate-900">Hyperlocal Demand Analytics</h3>
-            <p className="text-sm text-slate-600">Service demand patterns and Pune neighborhood coverage</p>
+            <p className="text-sm text-slate-600">Service demand patterns and Rendal City neighborhood coverage</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
@@ -583,11 +583,11 @@ export const AdminDashboard: React.FC = () => {
             </div>
 
             <div className="p-5 bg-slate-50 rounded-2xl border border-slate-200 space-y-2.5">
-              <h4 className="font-bold text-slate-900">Pune Clusters</h4>
+              <h4 className="font-bold text-slate-900">Rendal City Zones</h4>
               <ul className="space-y-2 text-slate-700">
-                <li className="flex justify-between"><span>Shivajinagar / FC Road</span><span className="font-bold text-emerald-700">Covered</span></li>
-                <li className="flex justify-between"><span>Kothrud / Deccan</span><span className="font-bold text-emerald-700">Covered</span></li>
-                <li className="flex justify-between"><span>Aundh / Baner</span><span className="font-bold text-blue-700">Covered</span></li>
+                <li className="flex justify-between"><span>Bazar Peth / Shivaji Chowk</span><span className="font-bold text-emerald-700">Covered</span></li>
+                <li className="flex justify-between"><span>ST Stand / Hupari Road</span><span className="font-bold text-emerald-700">Covered</span></li>
+                <li className="flex justify-between"><span>Ichalkaranji Rd / Powerloom</span><span className="font-bold text-blue-700">Covered</span></li>
               </ul>
             </div>
           </div>
@@ -649,13 +649,13 @@ export const AdminDashboard: React.FC = () => {
               </div>
 
               <div>
-                <label className="block font-bold text-slate-800 mb-1.5">Operating Locality in Pune</label>
+                <label className="block font-bold text-slate-800 mb-1.5">Operating Area in Rendal City</label>
                 <input
                   type="text"
                   required
                   value={newProArea}
                   onChange={(e) => setNewProArea(e.target.value)}
-                  placeholder="e.g. Kothrud, Pune"
+                  placeholder="e.g. Bazar Peth, Rendal City"
                   className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-medium text-slate-900 outline-none focus:ring-2 focus:ring-emerald-600"
                 />
               </div>

@@ -199,7 +199,7 @@ export const SeniorHomeView: React.FC = () => {
             </div>
             <div className="mt-4">
               <h4 className="text-xl font-extrabold text-slate-900 group-hover:text-emerald-700">Direct Phone Support</h4>
-              <p className="text-base text-slate-600 mt-1">Talk to our Pune helpline (1800-419-7800)</p>
+              <p className="text-base text-slate-600 mt-1">Talk to our Rendal City helpline (1800-419-7800)</p>
             </div>
           </button>
         </div>

@@ -16,7 +16,7 @@ export const DigitalJobCardModal: React.FC = () => {
     professionalName: activeBooking.professional?.name || 'Assigned Technician',
     professionalId: activeBooking.professionalId || 'unassigned',
     customerName: activeBooking.customerName || user?.displayName || 'Customer',
-    customerAddress: activeBooking.customerAddress || user?.address || 'Doorstep Address, Pune',
+    customerAddress: activeBooking.customerAddress || user?.address || 'Doorstep Address, Rendal City',
     bookingTime: '08:30 AM',
     arrivalTime: '09:05 AM',
     completionTime: '09:45 AM',

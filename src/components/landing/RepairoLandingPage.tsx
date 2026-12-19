@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { motion, Variants } from 'framer-motion';
+import React, { useState, useMemo, useRef } from 'react';
+import { motion, AnimatePresence, Variants } from 'framer-motion';
 import { 
   ShieldCheck, 
   Clock, 
@@ -9,22 +9,37 @@ import {
   Star, 
   ArrowRight, 
   ChevronDown, 
+  ChevronRight,
   Zap, 
   Sparkles, 
   Wrench, 
-  Headphones, 
+  Wind,
+  Disc,
+  Snowflake,
+  Flame,
+  Droplets,
+  Hammer,
   Cpu, 
-  Users, 
-  Award, 
-  Phone, 
-  MapPin, 
-  Mail, 
   Instagram, 
   Globe,
-  Plus,
-  LayoutDashboard
+  LayoutDashboard,
+  X
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { repairoService } from '../../services/repairoService';
+
+const VERIFIED_CATEGORY_ICONS: Record<string, React.ReactNode> = {
+  Zap: <Zap className="w-5 h-5" />,
+  Wrench: <Wrench className="w-5 h-5" />,
+  Wind: <Wind className="w-5 h-5" />,
+  Disc: <Disc className="w-5 h-5" />,
+  Snowflake: <Snowflake className="w-5 h-5" />,
+  Flame: <Flame className="w-5 h-5" />,
+  Droplets: <Droplets className="w-5 h-5" />,
+  Hammer: <Hammer className="w-5 h-5" />,
+  Sparkles: <Sparkles className="w-5 h-5" />,
+  Cpu: <Cpu className="w-5 h-5" />
+};
 
 export const RepairoLandingPage: React.FC = () => {
   const {
@@ -36,10 +51,48 @@ export const RepairoLandingPage: React.FC = () => {
     setIsLoginModalOpen,
     setCurrentView,
     user,
-    reviews: liveReviews
+    reviews: liveReviews,
+    verifiedProfessionals
   } = useApp();
 
   const [faqOpenIndex, setFaqOpenIndex] = useState<number | null>(0);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+  const [serviceQuery, setServiceQuery] = useState<string>('');
+  const subSkillsPanelRef = useRef<HTMLDivElement | null>(null);
+
+  const verifiedCategories = useMemo(() => repairoService.getCategories(), []);
+
+  const activeCategory = useMemo(
+    () => verifiedCategories.find((c) => c.id === selectedCategoryId) || null,
+    [verifiedCategories, selectedCategoryId]
+  );
+
+  const searchResults = useMemo(() => {
+    const q = serviceQuery.trim().toLowerCase();
+    if (!q) return [];
+    return verifiedCategories.flatMap((category) =>
+      category.skills
+        .filter(
+          (skill) =>
+            skill.name.toLowerCase().includes(q) ||
+            category.name.toLowerCase().includes(q) ||
+            skill.commonIssues.some((issue) => issue.toLowerCase().includes(q))
+        )
+        .map((skill) => ({ category, skill }))
+    );
+  }, [serviceQuery, verifiedCategories]);
+
+  const handleSelectVerifiedCategory = (categoryId: string, shouldScroll = false) => {
+    setServiceQuery('');
+    setSelectedCategoryId((prev) => (prev === categoryId && !shouldScroll ? null : categoryId));
+    if (shouldScroll) {
+      const section = document.getElementById('services-section');
+      section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    setTimeout(() => {
+      subSkillsPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 80);
+  };
 
   const handleBookService = (categoryId: string, skillId: string) => {
     setSelectedSkillForBooking({ categoryId, skillId });
@@ -143,7 +196,7 @@ export const RepairoLandingPage: React.FC = () => {
 
         {/* Center Nav Links */}
         <div className="hidden md:flex items-center gap-7 text-sm font-medium text-zinc-200">
-          <a href="#services-section" className="hover:text-emerald-400 transition-colors whitespace-nowrap">Services</a>
+          <a href="#services-section" className="hover:text-emerald-400 transition-colors whitespace-nowrap">Verified Services</a>
           <a href="#how-it-works" className="hover:text-emerald-400 transition-colors whitespace-nowrap">How It Works</a>
           <a href="#why-choose-us" className="hover:text-emerald-400 transition-colors whitespace-nowrap">Why Us</a>
           <a href="#reviews" className="hover:text-emerald-400 transition-colors whitespace-nowrap">Reviews</a>
@@ -208,7 +261,7 @@ export const RepairoLandingPage: React.FC = () => {
               custom={1}
               className="text-base sm:text-lg text-zinc-300 font-normal max-w-xl leading-relaxed"
             >
-              Book verified home service professionals instantly across Pune. From electrical fixes to deep cleaning, we deliver dependable repairs with upfront ₹99 visit pricing.
+              Book verified home service professionals instantly across Rendal City. From electrical fixes to deep cleaning, we deliver dependable repairs with upfront ₹99 visit pricing.
             </motion.p>
 
             {/* CTA Buttons */}
@@ -362,13 +415,13 @@ export const RepairoLandingPage: React.FC = () => {
             <span className="text-zinc-300">Verified Professionals</span>
           </div>
           <div className="py-1">
-            <span className="text-emerald-400 font-extrabold text-base sm:text-lg">Pune&apos;s Trusted Home Platform</span>
+            <span className="text-emerald-400 font-extrabold text-base sm:text-lg">Rendal City&apos;s Trusted Home Platform</span>
           </div>
         </motion.div>
       </section>
 
       {/* ============================================================ */}
-      {/* 3. SERVICES WE OFFER (Dark Cards with Neon Green Hover) */}
+      {/* 3. VERIFIED SERVICES & INTERACTIVE SUB-SKILLS PANEL */}
       {/* ============================================================ */}
       <motion.section 
         id="services-section" 
@@ -378,264 +431,370 @@ export const RepairoLandingPage: React.FC = () => {
         viewport={{ once: true, margin: "-80px" }}
         variants={scrollSection}
       >
-        <div className="max-w-7xl mx-auto space-y-12">
-          {/* Header */}
-          <div className="text-center space-y-2">
-            <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
-              Services We Offer
-            </h2>
-            <p className="text-xs sm:text-sm text-zinc-400 font-medium">
-              From electrical fixes to deep cleaning — we've got it all covered.
-            </p>
+        <div className="max-w-7xl mx-auto space-y-10">
+          {/* Header + Search Bar */}
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="space-y-2 text-left max-w-2xl">
+              <p className="text-xs font-semibold text-emerald-400 tracking-wide">
+                Rendal City (416203) · Aadhaar-Verified Specialists
+              </p>
+              <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-white text-balance">
+                Verified Services
+              </h2>
+              <p className="text-sm sm:text-base text-zinc-300 leading-relaxed">
+                Select any service below to explore its exact sub-skills, upfront visit charges, and verified technician availability.
+              </p>
+            </div>
+
+            {/* Search across services and sub-skills */}
+            <div className="relative w-full lg:w-88 shrink-0">
+              <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={serviceQuery}
+                onChange={(e) => setServiceQuery(e.target.value)}
+                placeholder="Search repair (e.g. fan, tap leak, AC, RO)..."
+                aria-label="Search verified services and sub-skills"
+                className="w-full min-h-[46px] pl-10 pr-10 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-emerald-400 focus:outline-none text-sm text-white placeholder:text-zinc-500 transition-colors"
+              />
+              {serviceQuery && (
+                <button
+                  type="button"
+                  onClick={() => setServiceQuery('')}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
           </div>
 
-          {/* 8 Dark Service Cards Grid */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-            {/* Card 1: Electrician Service */}
-            <div 
-              onClick={() => handleBookService('electrical', 'fan_repair')}
-              className="group p-4 sm:p-5 rounded-2xl border border-zinc-800 bg-zinc-900 hover:border-[#00FF66] hover:scale-105 hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col justify-between shadow-md"
-            >
-              <div className="aspect-4/3 w-full rounded-xl bg-zinc-950 border border-zinc-800/80 flex items-center justify-center overflow-hidden p-3 relative group-hover:border-[#00FF66]/40 transition-colors">
-                <svg viewBox="0 0 200 150" className="w-full h-full">
-                  <polygon points="100,20 180,60 100,105 20,60" fill="#1e293b" />
-                  <polygon points="20,60 100,105 100,145 20,100" fill="#0f172a" />
-                  <polygon points="100,105 180,60 180,100 100,145" fill="#334155" />
-                  <rect x="70" y="45" width="20" height="25" fill="#020617" stroke="#00FF66" strokeWidth="1.5" rx="2" />
-                  <circle cx="76" cy="53" r="2" fill="#ef4444" />
-                  <circle cx="84" cy="53" r="2" fill="#00FF66" />
-                  <rect x="110" y="70" width="24" height="14" fill="#dc2626" rx="2" />
-                  <rect x="54" y="48" width="12" height="24" fill="#00FF66" rx="4" />
-                  <circle cx="60" cy="40" r="7" fill="#fbcfe8" />
-                  <line x1="68" y1="48" x2="72" y2="52" stroke="#eab308" strokeWidth="2" />
-                  <circle cx="73" cy="52" r="3" fill="#00FF66" />
-                </svg>
-              </div>
+          {/* Verified Service Categories Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4" role="tablist" aria-label="Verified service categories">
+            {verifiedCategories.map((category) => {
+              const isSelected = selectedCategoryId === category.id && !serviceQuery.trim();
+              const startingFee = Math.min(...category.skills.map((s) => s.baseCharge));
+              const categoryProsCount = verifiedProfessionals.filter(
+                (pro) =>
+                  pro.primaryCategory === category.id ||
+                  (Array.isArray(pro.specializedSkills) &&
+                    category.skills.some((s) => pro.specializedSkills.includes(s.id)))
+              ).length;
 
-              <div className="pt-4 flex items-center justify-between">
-                <div>
-                  <h3 className="font-bold text-xs sm:text-sm text-white group-hover:text-[#00FF66] transition-colors">
-                    Electrician
-                  </h3>
-                  <p className="text-[10px] text-zinc-400 mt-0.5">Wiring, Fan, Switches</p>
-                </div>
-                <div className="w-7 h-7 rounded-full border border-zinc-700 flex items-center justify-center text-zinc-400 group-hover:text-black group-hover:bg-[#00FF66] group-hover:border-[#00FF66] transition-all">
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </div>
-              </div>
-            </div>
+              return (
+                <button
+                  key={category.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => handleSelectVerifiedCategory(category.id)}
+                  className={`group text-left min-h-[116px] p-4 rounded-2xl border transition-all duration-200 cursor-pointer flex flex-col justify-between gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+                    isSelected
+                      ? 'bg-emerald-500/12 border-emerald-400 shadow-[0_0_24px_rgba(16,185,129,0.16)]'
+                      : 'bg-zinc-900 border-zinc-800 hover:border-zinc-600 hover:bg-zinc-900/80'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div
+                      className={`w-10 h-10 rounded-xl flex items-center justify-center border transition-colors ${
+                        isSelected
+                          ? 'bg-emerald-500 text-zinc-950 border-emerald-400'
+                          : 'bg-zinc-950 text-emerald-400 border-zinc-800 group-hover:border-emerald-400/50'
+                      }`}
+                    >
+                      {VERIFIED_CATEGORY_ICONS[category.iconName] || <Wrench className="w-5 h-5" />}
+                    </div>
+                    <ChevronRight
+                      className={`w-4 h-4 shrink-0 mt-1 transition-transform duration-200 ${
+                        isSelected
+                          ? 'text-emerald-400 rotate-90'
+                          : 'text-zinc-500 group-hover:text-zinc-300 group-hover:translate-x-0.5'
+                      }`}
+                    />
+                  </div>
 
-            {/* Card 2: House Cleaning Service */}
-            <div 
-              onClick={() => handleBookService('cleaning', 'deep_cleaning')}
-              className="group p-4 sm:p-5 rounded-2xl border border-zinc-800 bg-zinc-900 hover:border-[#00FF66] hover:scale-105 hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col justify-between shadow-md"
-            >
-              <div className="aspect-4/3 w-full rounded-xl bg-zinc-950 border border-zinc-800/80 flex items-center justify-center overflow-hidden p-3 relative group-hover:border-[#00FF66]/40 transition-colors">
-                <svg viewBox="0 0 200 150" className="w-full h-full">
-                  <polygon points="100,20 180,60 100,105 20,60" fill="#1e293b" />
-                  <polygon points="20,60 100,105 100,145 20,100" fill="#0f172a" />
-                  <polygon points="100,105 180,60 180,100 100,145" fill="#334155" />
-                  <ellipse cx="60" cy="80" rx="14" ry="9" fill="#0284c7" />
-                  <rect x="110" y="45" width="12" height="28" fill="#00FF66" rx="4" />
-                  <circle cx="116" cy="38" r="7" fill="#fbcfe8" />
-                  <line x1="112" y1="52" x2="128" y2="85" stroke="#94a3b8" strokeWidth="2" />
-                  <circle cx="140" cy="72" r="3" fill="#38bdf8" opacity="0.6" />
-                  <circle cx="146" cy="65" r="2" fill="#00FF66" opacity="0.8" />
-                </svg>
-              </div>
+                  <div>
+                    <h3
+                      className={`text-sm sm:text-base font-bold leading-snug transition-colors ${
+                        isSelected ? 'text-emerald-300' : 'text-white group-hover:text-emerald-300'
+                      }`}
+                    >
+                      {category.name}
+                    </h3>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-zinc-400 tabular-nums">
+                      <span>{category.skills.length} sub-skills</span>
+                      <span aria-hidden="true">·</span>
+                      <span>From ₹{startingFee}</span>
+                      {categoryProsCount > 0 && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className="text-emerald-400 font-medium">{categoryProsCount} live</span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
 
-              <div className="pt-4 flex items-center justify-between">
-                <div>
-                  <h3 className="font-bold text-xs sm:text-sm text-white group-hover:text-[#00FF66] transition-colors">
-                    House Cleaning
-                  </h3>
-                  <p className="text-[10px] text-zinc-400 mt-0.5">Deep, Kitchen, Bath</p>
-                </div>
-                <div className="w-7 h-7 rounded-full border border-zinc-700 flex items-center justify-center text-zinc-400 group-hover:text-black group-hover:bg-[#00FF66] group-hover:border-[#00FF66] transition-all">
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </div>
-              </div>
-            </div>
+          {/* Inline Sub-Skills Panel (Revealed on click or search) */}
+          <div ref={subSkillsPanelRef} className="scroll-mt-24">
+            <AnimatePresence mode="wait">
+              {serviceQuery.trim() ? (
+                <motion.div
+                  key="search-subskills"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.2 }}
+                  className="rounded-2xl bg-zinc-900 border border-zinc-800 p-5 sm:p-7 space-y-6"
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-zinc-800">
+                    <div>
+                      <h3 className="text-lg sm:text-xl font-bold text-white">
+                        Matching Sub-Skills for &ldquo;{serviceQuery.trim()}&rdquo;
+                      </h3>
+                      <p className="text-sm text-zinc-400 mt-0.5 tabular-nums">
+                        {searchResults.length} verified repair option{searchResults.length === 1 ? '' : 's'} found in Rendal City
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setServiceQuery('')}
+                      className="text-sm font-semibold text-zinc-300 hover:text-emerald-400 transition-colors cursor-pointer self-start sm:self-auto whitespace-nowrap"
+                    >
+                      Clear search
+                    </button>
+                  </div>
 
-            {/* Card 3: Plumbing Service */}
-            <div 
-              onClick={() => handleBookService('plumbing', 'tap_leakage')}
-              className="group p-4 sm:p-5 rounded-2xl border border-zinc-800 bg-zinc-900 hover:border-[#00FF66] hover:scale-105 hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col justify-between shadow-md"
-            >
-              <div className="aspect-4/3 w-full rounded-xl bg-zinc-950 border border-zinc-800/80 flex items-center justify-center overflow-hidden p-3 relative group-hover:border-[#00FF66]/40 transition-colors">
-                <svg viewBox="0 0 200 150" className="w-full h-full">
-                  <polygon points="100,20 180,60 100,105 20,60" fill="#1e293b" />
-                  <polygon points="20,60 100,105 100,145 20,100" fill="#0f172a" />
-                  <polygon points="100,105 180,60 180,100 100,145" fill="#334155" />
-                  <path d="M50 50 L50 72 L70 72" fill="none" stroke="#2563eb" strokeWidth="3" />
-                  <rect x="88" y="55" width="14" height="22" fill="#00FF66" rx="4" />
-                  <circle cx="95" cy="48" r="7" fill="#fbcfe8" />
-                  <line x1="78" y1="65" x2="90" y2="60" stroke="#00FF66" strokeWidth="2.5" />
-                </svg>
-              </div>
+                  {searchResults.length === 0 ? (
+                    <div className="py-10 text-center space-y-2">
+                      <p className="text-base font-semibold text-zinc-200">
+                        No matching sub-skills found
+                      </p>
+                      <p className="text-sm text-zinc-400">
+                        Try searching for fan, wiring, tap leak, AC cooling, washing machine, fridge, or RO filter.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {searchResults.map(({ category, skill }) => {
+                        const matchedPros = verifiedProfessionals.filter(
+                          (pro) =>
+                            (Array.isArray(pro.specializedSkills) && pro.specializedSkills.includes(skill.id)) ||
+                            pro.primaryCategory === category.id
+                        );
+                        return (
+                          <div
+                            key={`${category.id}-${skill.id}`}
+                            className="p-5 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-emerald-400/70 transition-colors flex flex-col justify-between gap-4"
+                          >
+                            <div className="space-y-3">
+                              <div className="flex items-start justify-between gap-4">
+                                <div>
+                                  <p className="text-xs font-medium text-emerald-400 mb-1">
+                                    {category.name}
+                                  </p>
+                                  <h4 className="text-base font-bold text-white leading-snug">
+                                    {skill.name}
+                                  </h4>
+                                </div>
+                                <div className="text-right shrink-0">
+                                  <p className="text-lg font-extrabold text-emerald-400 tabular-nums leading-none">
+                                    ₹{skill.baseCharge}
+                                  </p>
+                                  <p className="text-xs text-zinc-400 mt-1">visit fee</p>
+                                </div>
+                              </div>
 
-              <div className="pt-4 flex items-center justify-between">
-                <div>
-                  <h3 className="font-bold text-xs sm:text-sm text-white group-hover:text-[#00FF66] transition-colors">
-                    Plumbing
-                  </h3>
-                  <p className="text-[10px] text-zinc-400 mt-0.5">Taps, Leakage, Pipes</p>
-                </div>
-                <div className="w-7 h-7 rounded-full border border-zinc-700 flex items-center justify-center text-zinc-400 group-hover:text-black group-hover:bg-[#00FF66] group-hover:border-[#00FF66] transition-all">
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </div>
-              </div>
-            </div>
+                              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-400 tabular-nums">
+                                <span className="inline-flex items-center gap-1">
+                                  <Clock className="w-3.5 h-3.5 text-zinc-500" />
+                                  {skill.estimatedDuration}
+                                </span>
+                                <span aria-hidden="true">·</span>
+                                <span>
+                                  {matchedPros.length > 0
+                                    ? `${matchedPros.length} verified Rendal specialist${matchedPros.length > 1 ? 's' : ''}`
+                                    : 'Verified Rendal dispatch on demand'}
+                                </span>
+                              </div>
 
-            {/* Card 4: AC & Appliance Repairing */}
-            <div 
-              onClick={() => handleBookService('ac_service', 'ac_cooling')}
-              className="group p-4 sm:p-5 rounded-2xl border border-zinc-800 bg-zinc-900 hover:border-[#00FF66] hover:scale-105 hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col justify-between shadow-md"
-            >
-              <div className="aspect-4/3 w-full rounded-xl bg-zinc-950 border border-zinc-800/80 flex items-center justify-center overflow-hidden p-3 relative group-hover:border-[#00FF66]/40 transition-colors">
-                <svg viewBox="0 0 200 150" className="w-full h-full">
-                  <polygon points="100,20 180,60 100,105 20,60" fill="#1e293b" />
-                  <polygon points="20,60 100,105 100,145 20,100" fill="#0f172a" />
-                  <polygon points="100,105 180,60 180,100 100,145" fill="#334155" />
-                  <rect x="45" y="45" width="28" height="42" fill="#0f172a" stroke="#00FF66" strokeWidth="1.5" rx="3" />
-                  <circle cx="59" cy="68" r="9" fill="#1e293b" stroke="#38bdf8" strokeWidth="1.5" />
-                  <rect x="98" y="48" width="12" height="26" fill="#00FF66" rx="4" />
-                  <circle cx="104" cy="40" r="7" fill="#fbcfe8" />
-                  <path d="M85 70 Q92 65 98 56" fill="none" stroke="#ef4444" strokeWidth="1.5" />
-                </svg>
-              </div>
+                              <ul className="space-y-1.5 text-sm text-zinc-300 pt-1">
+                                {skill.commonIssues.slice(0, 3).map((issue, idx) => (
+                                  <li key={idx} className="flex items-start gap-2">
+                                    <CheckCircle2 className="w-4 h-4 text-emerald-400/80 shrink-0 mt-0.5" />
+                                    <span>{issue}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
 
-              <div className="pt-4 flex items-center justify-between">
-                <div>
-                  <h3 className="font-bold text-xs sm:text-sm text-white group-hover:text-[#00FF66] transition-colors">
-                    AC & Appliance
-                  </h3>
-                  <p className="text-[10px] text-zinc-400 mt-0.5">AC, Fridge, Washing</p>
-                </div>
-                <div className="w-7 h-7 rounded-full border border-zinc-700 flex items-center justify-center text-zinc-400 group-hover:text-black group-hover:bg-[#00FF66] group-hover:border-[#00FF66] transition-all">
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </div>
-              </div>
-            </div>
+                            <div className="pt-3 border-t border-zinc-800/80 flex items-center justify-between gap-3">
+                              <span className="text-xs text-zinc-400">
+                                Upfront estimate · 30-day warranty
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => handleBookService(category.id, skill.id)}
+                                className="min-h-[42px] px-4 py-2 rounded-xl bg-emerald-500 text-zinc-950 font-bold text-sm hover:bg-emerald-400 active:scale-95 transition-all inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                              >
+                                <span>Book Service</span>
+                                <ArrowRight className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </motion.div>
+              ) : activeCategory ? (
+                <motion.div
+                  key={activeCategory.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.2 }}
+                  role="tabpanel"
+                  aria-label={`${activeCategory.name} sub-skills`}
+                  className="rounded-2xl bg-zinc-900 border border-zinc-800 p-5 sm:p-7 space-y-6"
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-zinc-800">
+                    <div className="flex items-start gap-3.5">
+                      <div className="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-400 flex items-center justify-center shrink-0">
+                        {VERIFIED_CATEGORY_ICONS[activeCategory.iconName] || <Wrench className="w-5 h-5" />}
+                      </div>
+                      <div>
+                        <h3 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+                          {activeCategory.name} Sub-Skills
+                        </h3>
+                        <p className="text-sm text-zinc-300 mt-0.5">
+                          {activeCategory.description}
+                        </p>
+                        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-400 tabular-nums">
+                          <span>{activeCategory.skills.length} specialized services</span>
+                          <span aria-hidden="true">·</span>
+                          <span>
+                            {(() => {
+                              const count = verifiedProfessionals.filter(
+                                (pro) =>
+                                  pro.primaryCategory === activeCategory.id ||
+                                  (Array.isArray(pro.specializedSkills) &&
+                                    activeCategory.skills.some((s) => pro.specializedSkills.includes(s.id)))
+                              ).length;
+                              return count > 0
+                                ? `${count} Aadhaar-verified technician${count > 1 ? 's' : ''} active in Rendal City`
+                                : 'On-demand verified dispatch across Rendal City';
+                            })()}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
 
-            {/* Card 5: Painting Service */}
-            <div 
-              onClick={() => handleBookService('painting', 'wall_painting')}
-              className="group p-4 sm:p-5 rounded-2xl border border-zinc-800 bg-zinc-900 hover:border-[#00FF66] hover:scale-105 hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col justify-between shadow-md"
-            >
-              <div className="aspect-4/3 w-full rounded-xl bg-zinc-950 border border-zinc-800/80 flex items-center justify-center overflow-hidden p-3 relative group-hover:border-[#00FF66]/40 transition-colors">
-                <svg viewBox="0 0 200 150" className="w-full h-full">
-                  <polygon points="100,20 180,60 100,105 20,60" fill="#1e293b" />
-                  <polygon points="20,60 100,105 100,145 20,100" fill="#0f172a" />
-                  <polygon points="40,75 80,95 80,125 40,105" fill="#00FF66" opacity="0.8" />
-                  <rect x="85" y="48" width="12" height="26" fill="#00FF66" rx="4" />
-                  <circle cx="91" cy="40" r="7" fill="#fbcfe8" />
-                  <line x1="88" y1="52" x2="68" y2="72" stroke="#94a3b8" strokeWidth="2" />
-                  <rect x="62" y="68" width="10" height="4" fill="#00FF66" rx="1" />
-                </svg>
-              </div>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedCategoryId(null)}
+                      className="min-h-[40px] px-3.5 py-2 rounded-xl border border-zinc-700 hover:border-zinc-500 text-xs font-semibold text-zinc-300 hover:text-white transition-colors inline-flex items-center gap-1.5 self-start sm:self-auto whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                      <span>Close</span>
+                    </button>
+                  </div>
 
-              <div className="pt-4 flex items-center justify-between">
-                <div>
-                  <h3 className="font-bold text-xs sm:text-sm text-white group-hover:text-[#00FF66] transition-colors">
-                    Painting
-                  </h3>
-                  <p className="text-[10px] text-zinc-400 mt-0.5">Interior, Water-proof</p>
-                </div>
-                <div className="w-7 h-7 rounded-full border border-zinc-700 flex items-center justify-center text-zinc-400 group-hover:text-black group-hover:bg-[#00FF66] group-hover:border-[#00FF66] transition-all">
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </div>
-              </div>
-            </div>
+                  {/* Sub-Skills Grid */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {activeCategory.skills.map((skill) => {
+                      const matchedPros = verifiedProfessionals.filter(
+                        (pro) =>
+                          (Array.isArray(pro.specializedSkills) && pro.specializedSkills.includes(skill.id)) ||
+                          pro.primaryCategory === activeCategory.id
+                      );
 
-            {/* Card 6: Pest Control */}
-            <div 
-              onClick={() => handleBookService('pest_control', 'cockroach_control')}
-              className="group p-4 sm:p-5 rounded-2xl border border-zinc-800 bg-zinc-900 hover:border-[#00FF66] hover:scale-105 hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col justify-between shadow-md"
-            >
-              <div className="aspect-4/3 w-full rounded-xl bg-zinc-950 border border-zinc-800/80 flex items-center justify-center overflow-hidden p-3 relative group-hover:border-[#00FF66]/40 transition-colors">
-                <svg viewBox="0 0 200 150" className="w-full h-full">
-                  <polygon points="100,20 180,60 100,105 20,60" fill="#1e293b" />
-                  <polygon points="20,60 100,105 100,145 20,100" fill="#0f172a" />
-                  <rect x="90" y="46" width="14" height="26" fill="#00FF66" rx="4" />
-                  <circle cx="97" cy="38" r="7" fill="#fbcfe8" />
-                  <rect x="104" y="48" width="8" height="18" fill="#eab308" rx="2" />
-                  <line x1="88" y1="58" x2="65" y2="78" stroke="#94a3b8" strokeWidth="2" />
-                  <circle cx="60" cy="80" r="3" fill="#00FF66" opacity="0.7" />
-                </svg>
-              </div>
+                      return (
+                        <div
+                          key={skill.id}
+                          className="p-5 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-emerald-400/70 transition-colors flex flex-col justify-between gap-4"
+                        >
+                          <div className="space-y-3">
+                            <div className="flex items-start justify-between gap-4">
+                              <h4 className="text-base font-bold text-white leading-snug">
+                                {skill.name}
+                              </h4>
+                              <div className="text-right shrink-0">
+                                <p className="text-lg font-extrabold text-emerald-400 tabular-nums leading-none">
+                                  ₹{skill.baseCharge}
+                                </p>
+                                <p className="text-xs text-zinc-400 mt-1">visit fee</p>
+                              </div>
+                            </div>
 
-              <div className="pt-4 flex items-center justify-between">
-                <div>
-                  <h3 className="font-bold text-xs sm:text-sm text-white group-hover:text-[#00FF66] transition-colors">
-                    Pest Control
-                  </h3>
-                  <p className="text-[10px] text-zinc-400 mt-0.5">Termite, Cockroach</p>
-                </div>
-                <div className="w-7 h-7 rounded-full border border-zinc-700 flex items-center justify-center text-zinc-400 group-hover:text-black group-hover:bg-[#00FF66] group-hover:border-[#00FF66] transition-all">
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </div>
-              </div>
-            </div>
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-400 tabular-nums">
+                              <span className="inline-flex items-center gap-1">
+                                <Clock className="w-3.5 h-3.5 text-zinc-500" />
+                                Est. {skill.estimatedDuration}
+                              </span>
+                              <span aria-hidden="true">·</span>
+                              <span className={matchedPros.length > 0 ? 'text-emerald-400 font-medium' : 'text-zinc-400'}>
+                                {matchedPros.length > 0
+                                  ? `${matchedPros.length} verified specialist${matchedPros.length > 1 ? 's' : ''} in Rendal`
+                                  : 'Verified dispatch on demand'}
+                              </span>
+                            </div>
 
-            {/* Card 7: Carpenter Service */}
-            <div 
-              onClick={() => handleBookService('carpenter', 'furniture_assembly')}
-              className="group p-4 sm:p-5 rounded-2xl border border-zinc-800 bg-zinc-900 hover:border-[#00FF66] hover:scale-105 hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col justify-between shadow-md"
-            >
-              <div className="aspect-4/3 w-full rounded-xl bg-zinc-950 border border-zinc-800/80 flex items-center justify-center overflow-hidden p-3 relative group-hover:border-[#00FF66]/40 transition-colors">
-                <svg viewBox="0 0 200 150" className="w-full h-full">
-                  <polygon points="100,20 180,60 100,105 20,60" fill="#1e293b" />
-                  <polygon points="50,65 100,85 100,92 50,72" fill="#b45309" />
-                  <polygon points="100,85 130,70 130,77 100,92" fill="#78350f" />
-                  <rect x="85" y="44" width="12" height="24" fill="#00FF66" rx="4" />
-                  <circle cx="91" cy="36" r="7" fill="#fbcfe8" />
-                  <line x1="75" y1="62" x2="88" y2="54" stroke="#00FF66" strokeWidth="2.5" />
-                </svg>
-              </div>
+                            <div className="pt-1">
+                              <p className="text-xs font-semibold text-zinc-400 mb-2">
+                                Common issues solved
+                              </p>
+                              <ul className="space-y-1.5 text-sm text-zinc-300">
+                                {skill.commonIssues.slice(0, 3).map((issue, idx) => (
+                                  <li key={idx} className="flex items-start gap-2">
+                                    <CheckCircle2 className="w-4 h-4 text-emerald-400/80 shrink-0 mt-0.5" />
+                                    <span>{issue}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          </div>
 
-              <div className="pt-4 flex items-center justify-between">
-                <div>
-                  <h3 className="font-bold text-xs sm:text-sm text-white group-hover:text-[#00FF66] transition-colors">
-                    Carpenter
-                  </h3>
-                  <p className="text-[10px] text-zinc-400 mt-0.5">Furniture, Locks, Wood</p>
-                </div>
-                <div className="w-7 h-7 rounded-full border border-zinc-700 flex items-center justify-center text-zinc-400 group-hover:text-black group-hover:bg-[#00FF66] group-hover:border-[#00FF66] transition-all">
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </div>
-              </div>
-            </div>
-
-            {/* Card 8: Car Wash Service */}
-            <div 
-              onClick={() => handleBookService('car_wash', 'doorstep_car_wash')}
-              className="group p-4 sm:p-5 rounded-2xl border border-zinc-800 bg-zinc-900 hover:border-[#00FF66] hover:scale-105 hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col justify-between shadow-md"
-            >
-              <div className="aspect-4/3 w-full rounded-xl bg-zinc-950 border border-zinc-800/80 flex items-center justify-center overflow-hidden p-3 relative group-hover:border-[#00FF66]/40 transition-colors">
-                <svg viewBox="0 0 200 150" className="w-full h-full">
-                  <polygon points="100,20 180,60 100,105 20,60" fill="#1e293b" />
-                  <polygon points="65,65 115,85 145,72 95,52" fill="#0f172a" stroke="#00FF66" strokeWidth="1" />
-                  <circle cx="80" cy="78" r="6" fill="#334155" />
-                  <circle cx="132" cy="76" r="6" fill="#334155" />
-                  <line x1="45" y1="55" x2="62" y2="68" stroke="#00FF66" strokeWidth="2" />
-                  <circle cx="70" cy="65" r="3" fill="#00FF66" opacity="0.9" />
-                  <circle cx="85" cy="68" r="4" fill="#ffffff" opacity="0.8" />
-                </svg>
-              </div>
-
-              <div className="pt-4 flex items-center justify-between">
-                <div>
-                  <h3 className="font-bold text-xs sm:text-sm text-white group-hover:text-[#00FF66] transition-colors">
-                    Car Wash
-                  </h3>
-                  <p className="text-[10px] text-zinc-400 mt-0.5">Doorstep Foam & Clean</p>
-                </div>
-                <div className="w-7 h-7 rounded-full border border-zinc-700 flex items-center justify-center text-zinc-400 group-hover:text-black group-hover:bg-[#00FF66] group-hover:border-[#00FF66] transition-all">
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </div>
-              </div>
-            </div>
+                          <div className="pt-3.5 border-t border-zinc-800/80 flex items-center justify-between gap-3">
+                            <span className="text-xs text-zinc-400">
+                              OTP safety check · 30-day warranty
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleBookService(activeCategory.id, skill.id)}
+                              className="min-h-[42px] px-4 py-2 rounded-xl bg-emerald-500 text-zinc-950 font-bold text-sm hover:bg-emerald-400 active:scale-95 transition-all inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                            >
+                              <span>Book Service</span>
+                              <ArrowRight className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="prompt-select-service"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.15 }}
+                  className="rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/40 px-6 py-7 text-center space-y-1.5"
+                >
+                  <p className="text-sm sm:text-base font-semibold text-zinc-200">
+                    Click any verified service above to view its sub-skills
+                  </p>
+                  <p className="text-xs sm:text-sm text-zinc-400">
+                    Compare upfront ₹ visit charges, repair durations, and book an Aadhaar-verified Rendal City technician directly.
+                  </p>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
       </motion.section>
@@ -764,7 +923,7 @@ export const RepairoLandingPage: React.FC = () => {
               Why Choose Repairo?
             </h2>
             <p className="text-xs sm:text-sm text-zinc-400 font-medium">
-              We are setting a new standard for home services across Pune.
+              We are setting a new standard for home services exclusively across Rendal City.
             </p>
           </div>
 
@@ -878,7 +1037,7 @@ export const RepairoLandingPage: React.FC = () => {
           {/* Left Column: Impact Points */}
           <div className="lg:col-span-6 space-y-6 text-left">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#00FF66]/10 text-[#00FF66] border border-[#00FF66]/30 text-xs font-bold">
-              ★ Pune Local Economy
+              ★ Rendal Local Economy
             </span>
             <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
               Driving Real Impact
@@ -928,7 +1087,7 @@ export const RepairoLandingPage: React.FC = () => {
                 </div>
                 <div>
                   <h4 className="font-bold text-sm text-white">Repairo Leadership</h4>
-                  <p className="text-xs text-zinc-500">Pune, Maharashtra</p>
+                  <p className="text-xs text-zinc-500">Rendal City, Maharashtra (416203)</p>
                 </div>
               </div>
             </div>
@@ -956,99 +1115,57 @@ export const RepairoLandingPage: React.FC = () => {
               What Our Customers Say
             </h2>
             <p className="text-xs sm:text-sm text-zinc-400 font-medium">
-              Real experiences from verified households across Pune.
+              Real experiences from verified households across Rendal City.
             </p>
           </div>
 
-          {/* Testimonial Cards Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {/* Card 1 */}
-            <div className="p-6 rounded-2xl border border-zinc-800 bg-zinc-900 flex flex-col justify-between space-y-4 shadow-md hover:border-[#00FF66]/60 transition-colors">
-              <div className="space-y-3">
-                <div className="flex items-center text-amber-400 text-sm gap-1">
-                  {'★★★★★'}
-                </div>
-                <p className="text-xs sm:text-sm text-zinc-300 italic leading-relaxed">
-                  "Technician arrived within 15 minutes for our main fuse trip. Replaced the MCB cleanly and the in-app invoice was instant."
-                </p>
+          {/* Live Verified Rendal Reviews Only */}
+          {liveReviews.length === 0 ? (
+            <div className="p-10 rounded-3xl border border-zinc-800 bg-zinc-900/70 text-center max-w-2xl mx-auto space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mx-auto">
+                <Star className="w-6 h-6" />
               </div>
-              <div className="flex items-center gap-3 pt-3 border-t border-zinc-800">
-                <div className="w-8 h-8 rounded-full bg-zinc-800 text-[#00FF66] font-bold text-xs flex items-center justify-center border border-zinc-700">
-                  VK
-                </div>
-                <div>
-                  <h4 className="font-bold text-xs text-white">Verified Customer</h4>
-                  <p className="text-[10px] text-zinc-500">Kothrud, Pune · Job #bkg-401</p>
-                </div>
+              <h3 className="text-lg font-bold text-white">Be the First to Review Repairo in Rendal City</h3>
+              <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                Every review shown here comes exclusively from verified completed bookings in Rendal City. Book a verified local specialist to share your real experience.
+              </p>
+              <div className="pt-2">
+                <button
+                  onClick={handleExploreServices}
+                  className="min-h-[42px] px-6 py-2 rounded-full bg-emerald-500 text-zinc-950 font-bold text-xs sm:text-sm hover:bg-emerald-400 transition-colors cursor-pointer"
+                >
+                  Book a Rendal Specialist
+                </button>
               </div>
             </div>
-
-            {/* Card 2 */}
-            <div className="p-6 rounded-2xl border border-zinc-800 bg-zinc-900 flex flex-col justify-between space-y-4 shadow-md hover:border-[#00FF66]/60 transition-colors">
-              <div className="space-y-3">
-                <div className="flex items-center text-amber-400 text-sm gap-1">
-                  {'★★★★★'}
-                </div>
-                <p className="text-xs sm:text-sm text-zinc-300 italic leading-relaxed">
-                  "Booked deep bathroom cleaning. The technician carried all specialized equipment, wore safety gear, and the tiles look brand new."
-                </p>
-              </div>
-              <div className="flex items-center gap-3 pt-3 border-t border-zinc-800">
-                <div className="w-8 h-8 rounded-full bg-zinc-800 text-[#00FF66] font-bold text-xs flex items-center justify-center border border-zinc-700">
-                  AN
-                </div>
-                <div>
-                  <h4 className="font-bold text-xs text-white">Verified Customer</h4>
-                  <p className="text-[10px] text-zinc-500">Baner, Pune · Job #bkg-302</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Card 3 */}
-            <div className="p-6 rounded-2xl border border-zinc-800 bg-zinc-900 flex flex-col justify-between space-y-4 shadow-md hover:border-[#00FF66]/60 transition-colors">
-              <div className="space-y-3">
-                <div className="flex items-center text-amber-400 text-sm gap-1">
-                  {'★★★★★'}
-                </div>
-                <p className="text-xs sm:text-sm text-zinc-300 italic leading-relaxed">
-                  "Transparent ₹99 visit fee and no surprise costs. The technician requested approval for the brass valve via the app before fixing."
-                </p>
-              </div>
-              <div className="flex items-center gap-3 pt-3 border-t border-zinc-800">
-                <div className="w-8 h-8 rounded-full bg-zinc-800 text-[#00FF66] font-bold text-xs flex items-center justify-center border border-zinc-700">
-                  SS
-                </div>
-                <div>
-                  <h4 className="font-bold text-xs text-white">Verified Customer</h4>
-                  <p className="text-[10px] text-zinc-500">Viman Nagar, Pune · Job #bkg-205</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Any Real-Time Firestore Reviews */}
-          {liveReviews.length > 0 && (
-            <div className="pt-8 border-t border-zinc-800 space-y-4">
-              <div className="flex items-center justify-between">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#00FF66]">
-                  Live Synchronized Feedback from Firestore
-                </h4>
-                <span className="text-[11px] text-zinc-400 font-medium">
-                  {liveReviews.length} real verified reviews
-                </span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {liveReviews.slice(0, 3).map((r) => (
-                  <div key={r.id} className="p-4 rounded-xl bg-zinc-900 border border-zinc-800 text-xs space-y-2">
-                    <div className="flex justify-between items-center">
-                      <span className="font-bold text-white">{r.customerName}</span>
-                      <span className="text-amber-400 font-bold">{r.stars} ★</span>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {liveReviews.slice(0, 6).map((r) => (
+                <div
+                  key={r.id}
+                  className="p-6 rounded-2xl border border-zinc-800 bg-zinc-900 flex flex-col justify-between space-y-4 shadow-md hover:border-[#00FF66]/60 transition-colors"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center text-amber-400 text-sm gap-1">
+                      {'★'.repeat(Math.max(1, Math.min(5, Math.round(r.stars))))}
                     </div>
-                    <p className="text-zinc-300 italic">"{r.review}"</p>
-                    <p className="text-[10px] text-zinc-500">{r.ratedAt} · Job #{r.bookingId}</p>
+                    <p className="text-xs sm:text-sm text-zinc-300 italic leading-relaxed">
+                      "{r.review}"
+                    </p>
                   </div>
-                ))}
-              </div>
+                  <div className="flex items-center gap-3 pt-3 border-t border-zinc-800">
+                    <div className="w-8 h-8 rounded-full bg-zinc-800 text-[#00FF66] font-bold text-xs flex items-center justify-center border border-zinc-700">
+                      {(r.customerName || 'RC').slice(0, 2).toUpperCase()}
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-xs text-white">{r.customerName}</h4>
+                      <p className="text-[10px] text-zinc-500">
+                        {r.customerArea || 'Rendal City'} · {r.ratedAt} · Job #{r.bookingId}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </div>
@@ -1116,12 +1233,12 @@ export const RepairoLandingPage: React.FC = () => {
               onClick={() => setFaqOpenIndex(faqOpenIndex === 2 ? null : 2)}
               className="w-full p-5 flex items-center justify-between text-left font-bold text-white hover:text-[#00FF66] transition-colors cursor-pointer"
             >
-              <span>Which localities does Repairo service in Pune?</span>
+              <span>Which areas does Repairo service in Rendal City?</span>
               <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${faqOpenIndex === 2 ? 'rotate-180 text-[#00FF66]' : 'text-zinc-500'}`} />
             </button>
             {faqOpenIndex === 2 && (
               <div className="px-5 pb-5 text-zinc-400 text-xs leading-relaxed border-t border-zinc-800/80 pt-3">
-                Repairo currently covers all key zones in Pune: Kothrud, Shivajinagar, Baner, Aundh, Viman Nagar, Hinjawadi, Hadapsar, Magarpatta, Camp, and surrounding neighborhoods with sub-20 minute dispatch.
+                Repairo is built exclusively for Rendal City (PIN 416203) — covering Bazar Peth, Shivaji Chowk, ST Stand Area, Hupari Road, Ichalkaranji Road, Hanuman Nagar, Powerloom Area, and all surrounding wards in Rendal with rapid doorstep dispatch.
               </div>
             )}
           </div>
@@ -1227,23 +1344,28 @@ export const RepairoLandingPage: React.FC = () => {
             <h4 className="font-bold text-white text-xs">Quick Links</h4>
             <ul className="space-y-2">
               <li><button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="hover:text-[#00FF66] transition-colors">Home</button></li>
-              <li><a href="#services-section" className="hover:text-[#00FF66] transition-colors">Services</a></li>
+              <li><a href="#services-section" className="hover:text-[#00FF66] transition-colors">Verified Services</a></li>
               <li><a href="#how-it-works" className="hover:text-[#00FF66] transition-colors">How It Works</a></li>
               <li><a href="#why-choose-us" className="hover:text-[#00FF66] transition-colors">Why Us</a></li>
               <li><button onClick={handleTeamSasAccess} className="hover:text-[#00FF66] transition-colors">Team SAS Command</button></li>
             </ul>
           </div>
 
-          {/* Services */}
+          {/* Verified Services */}
           <div className="space-y-3">
-            <h4 className="font-bold text-white text-xs">Services</h4>
+            <h4 className="font-bold text-white text-xs">Verified Services</h4>
             <ul className="space-y-2">
-              <li><button onClick={() => handleBookService('electrical', 'fan_repair')} className="hover:text-white transition-colors text-left">Electrician Service</button></li>
-              <li><button onClick={() => handleBookService('cleaning', 'deep_cleaning')} className="hover:text-white transition-colors text-left">House Cleaning Service</button></li>
-              <li><button onClick={() => handleBookService('plumbing', 'tap_leakage')} className="hover:text-white transition-colors text-left">Plumbing Service</button></li>
-              <li><button onClick={() => handleBookService('ac_service', 'ac_cooling')} className="hover:text-white transition-colors text-left">AC & Appliance Repair</button></li>
-              <li><button onClick={() => handleBookService('painting', 'wall_painting')} className="hover:text-white transition-colors text-left">Painting Service</button></li>
-              <li><button onClick={() => handleBookService('pest_control', 'cockroach_control')} className="hover:text-white transition-colors text-left">Pest Control Service</button></li>
+              {verifiedCategories.slice(0, 6).map((cat) => (
+                <li key={cat.id}>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectVerifiedCategory(cat.id, true)}
+                    className="hover:text-white transition-colors text-left cursor-pointer"
+                  >
+                    {cat.name}
+                  </button>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -1262,7 +1384,7 @@ export const RepairoLandingPage: React.FC = () => {
           <div className="space-y-3">
             <h4 className="font-bold text-white text-xs">Contact Us</h4>
             <div className="space-y-1.5 text-zinc-400">
-              <p>Bhandarkar Road, Pune, Maharashtra</p>
+              <p>Main Road, Bazar Peth, Rendal City, Maharashtra 416203</p>
               <p><a href="mailto:support@repairo.in" className="hover:text-[#00FF66] transition-colors">support@repairo.in</a></p>
               <p><a href="tel:+919823045678" className="hover:text-[#00FF66] transition-colors">+91 98230 45678</a></p>
             </div>
@@ -1271,7 +1393,7 @@ export const RepairoLandingPage: React.FC = () => {
 
         {/* Copyright */}
         <div className="max-w-7xl mx-auto mt-12 pt-6 border-t border-zinc-900 text-center text-[11px] text-zinc-600">
-          © 2026 Repairo. Pune's Hyperlocal Home Service Platform. All rights reserved.
+          © 2026 Repairo. Rendal City&apos;s Hyperlocal Home Service Platform. All rights reserved.
         </div>
       </footer>
     </div>
